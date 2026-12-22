@@ -1,0 +1,74 @@
+import pandas as pd
+from fastapi import FastAPI, UploadFile, File
+from app.services.analysis_service import generate_report
+from app.services.file_service import read_dataset
+from app.services.session_manager import create_session
+from app.services.cleaning_service import (
+    remove_duplicates,
+    remove_empty_rows_from_session,
+    fill_missing_values_from_session,
+    remove_empty_columns_from_session
+)
+
+from app.schemas.cleaning import FillMissingRequest
+from app.services.download_service import download_dataset
+from fastapi.middleware.cors import CORSMiddleware
+
+app = FastAPI()
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://localhost:5173",
+    ],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+@app.get("/")
+def home():
+    return {
+        "application": "THE SHIELD",
+        "version": "1.0.0",
+        "status": "running"
+    }
+
+@app.post("/analyze")
+async def analyze(file: UploadFile = File(...)):
+    df = await read_dataset(file)
+    session_id = create_session(df)
+    report = generate_report(df)
+    return{
+        "session_id" : session_id,
+        "report" : report
+    }
+
+@app.post("/clean/remove-duplicates")
+def clean_duplicates(session_id: str):
+    return remove_duplicates(session_id)
+
+
+@app.post("/clean/remove-empty-rows")
+def clean_empty_rows(session_id : str):
+    return remove_empty_rows_from_session(session_id)
+
+
+@app.post("/clean/fill-missing")
+def fill_missing(request: FillMissingRequest):
+    return fill_missing_values_from_session(
+        session_id=request.session_id,
+        column=request.column,
+        method=request.method,
+        custom_value=request.custom_value
+    )
+    
+
+@app.post("/clean/remove-empty-columns")
+def clean_empty_columns(session_id: str):
+    return remove_empty_columns_from_session(session_id)
+
+
+@app.get("/download/{session_id}")
+def download(session_id : str):
+    return download_dataset(session_id)
