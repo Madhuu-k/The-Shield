@@ -5,7 +5,9 @@ from app.services.session_manager import get_dataframe, update_dataframe
 from app.cleaners.duplicates import remove_duplicates as duplicate_cleaner
 from app.cleaners.empty_rows import remove_empty_rows
 from app.cleaners.empty_columns import remove_empty_columns
+from app.cleaners.standardize_text import standardize_text
 from app.cleaners.missing import fill_missing_values as missing_cleaner
+from app.cleaners.rename_columns import rename_column
 from app.services.analysis_service import generate_report
 
 
@@ -87,3 +89,50 @@ def fill_missing_values_from_session(
     update_dataframe(session_id, filled_df)
 
     return generate_report(filled_df)
+
+
+# Rename columns in the DataFrame associated with S.ID
+def rename_column_in_session(session_id, old_name, new_name):
+    
+    df = get_dataframe(session_id)
+
+    if df is None:
+        throw_exception()
+
+    try:
+        cleaned_df = rename_column(df, old_name, new_name)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    update_dataframe(session_id, cleaned_df)
+
+    return generate_report(cleaned_df)
+
+# Standardizes text values in a selected DataFrame column
+def standardize_text_in_session(session_id, column, operations):
+
+    df = get_dataframe(session_id)
+
+    if df is None:
+        throw_exception()
+
+    try:
+        cleaned_df = standardize_text(
+            df,
+            column,
+            operations
+        )
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+
+    update_dataframe(session_id, cleaned_df)
+
+    return generate_report(cleaned_df)

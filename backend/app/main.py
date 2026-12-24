@@ -7,7 +7,9 @@ from app.services.cleaning_service import (
     remove_duplicates,
     remove_empty_rows_from_session,
     fill_missing_values_from_session,
-    remove_empty_columns_from_session
+    remove_empty_columns_from_session,
+    rename_column_in_session,
+    standardize_text_in_session
 )
 
 from app.schemas.cleaning import FillMissingRequest
@@ -68,7 +70,23 @@ def fill_missing(request: FillMissingRequest):
 def clean_empty_columns(session_id: str):
     return remove_empty_columns_from_session(session_id)
 
+@app.post("/clean/rename-column")
+def rename_column(session_id: str, old_name: str, new_name: str):
+    return rename_column_in_session(session_id, old_name, new_name)
+
 
 @app.get("/download/{session_id}")
 def download(session_id : str):
     return download_dataset(session_id)
+
+@app.post("/clean/standardize-text")
+def standardize_text_endpoint(
+    session_id: str,
+    column: str,
+    operations: list[str]
+):
+    return standardize_text_in_session(
+        session_id,
+        column,
+        operations
+    )
