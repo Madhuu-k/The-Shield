@@ -2,6 +2,7 @@ import uuid
 
 _sessions = {}
 _session_history = {}
+_session_metadata = {}
 
 MAX_HISTORY = 10
 
@@ -9,14 +10,30 @@ MAX_HISTORY = 10
 # It also initializes an empty history list for the session in the _session_history dictionary. 
 # Returns the generated session ID.
 
-def create_session(df):
+def create_session(df, has_header=True, file_format="csv", filename="cleaned_dataset"):
+    
     session_id = str(uuid.uuid4())
 
     _sessions[session_id] = df.copy(deep=True)
     _session_history[session_id] = []
 
+    _session_metadata[session_id] = {
+        "has_header": has_header,
+        "file_format": file_format,
+        "filename": filename
+    }
+
     return session_id
 
+
+def get_session_metadata(session_id):
+    
+    metadata = _session_metadata.get(session_id)
+
+    if metadata is None:
+        return None
+
+    return metadata.copy()
 
 def get_dataframe(session_id):
     df = _sessions.get(session_id)

@@ -39,15 +39,35 @@ def home():
     }
 
 @app.post("/analyze")
-async def analyze(file: UploadFile = File(...)):
-    df = await read_dataset(file)
-    session_id = create_session(df)
-    report = generate_report(df)
-    return{
-        "session_id" : session_id,
-        "report" : report
-    }
+async def analyze( file: UploadFile = File(...), has_header: bool = True):
+    df = await read_dataset(
+        file,
+        has_header=has_header
+    )
 
+    filename = file.filename
+    extension = filename.rsplit(".", 1)[-1].lower()
+
+    # Export legacy XLS files as XLSX
+    file_format = "xlsx" if extension == "xls" else extension
+
+    session_id = create_session(
+        df,
+        has_header=has_header,
+        file_format=file_format,
+        filename=filename.rsplit(".", 1)[0]
+    )
+
+    report = generate_report(df)
+
+    return {
+        "session_id": session_id,
+        "filename": filename,
+        "has_header": has_header,
+        "report": report
+    }
+    
+    
 @app.post("/clean/remove-duplicates")
 def clean_duplicates(session_id: str):
     return remove_duplicates(session_id)

@@ -3,21 +3,57 @@ from io import BytesIO
 from fastapi import HTTPException, UploadFile
 
 
-async def read_dataset(file: UploadFile):
+async def read_dataset(file: UploadFile, has_header: bool = True):
+
     filename = file.filename.lower()
-    if filename.endswith(".csv"):
-        return pd.read_csv(file.file)
 
-    elif filename.endswith(".xlsx"):
-        contents = await file.read()
-        return pd.read_excel(BytesIO(contents))
+    # Determine whether the first row contains column names
+    header_option = 0 if has_header else None
 
-    elif filename.endswith(".xls"):
-        contents = await file.read()
-        return pd.read_excel(BytesIO(contents))
-    
-    else:
-        return HTTPException(
+    # Common missing-value indicators
+    missing_values = ["?"]
+
+    try:
+
+        if filename.endswith(".csv"):
+
+            df = pd.read_csv(
+                file.file,
+                header=header_option,
+                na_values=missing_values,
+                skipinitialspace=True
+            )
+
+        elif filename.endswith((".xlsx", ".xls")):
+
+            contents = await file.read()
+
+            df = pd.read_excel(
+                BytesIO(contents),
+                header=header_option,
+                na_values=missing_values
+            )
+
+        else:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported file type. Upload CSV or Excel."
+            )
+
+        # Generate readable column names for headerless datasets
+        if not has_header:
+            df.columns = [
+                f"Column_{i + 1}"
+                for i in range(len(df.columns))
+            ]
+
+        return df
+
+    except HTTPException:
+        raise
+
+    except Exception as error:
+        raise HTTPException(
             status_code=400,
-            detail="Unsupported file type"
-        )    
+            detail=f"Unable to read dataset: {str(error)}"
+        )
