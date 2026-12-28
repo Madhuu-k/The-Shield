@@ -1,97 +1,76 @@
-import { useState } from "react";
-import api from "../services/api";
-import Dashboard from "./Dashboard";
+import { useRef, useState } from "react";
+import api, { getErrorMessage } from "../services/api";
+import { useDataset } from "../context/datasetContext";
+
+const ACCEPTED = /\.(csv|xlsx|xls)$/i;
 
 function UploadBox() {
-    const [file, setFile] = useState(null);
-    const [report, setReport] = useState(null);
-    const [sessionId, setSessionId] = useState(null);
-    console.log(file);
+    const { loadDataset } = useDataset();
+    const [hasHeader, setHasHeader] = useState(true);
+    const [dragging, setDragging] = useState(false);
+    const [busy, setBusy] = useState(false);
+    const [error, setError] = useState("");
+    const inputRef = useRef(null);
 
-    const handleAnalyze = async () => {
-        try {
-            console.log("Button clicked");
-
-            const formData = new FormData();
-            formData.append("file", file);
-
-            const response = await api.post("/analyze", formData);
-
-            console.log("Response:", response);
-            console.log("Data:", response.data);
-
-            setSessionId(response.data.session_id);
-            setReport(response.data.report);
-
-        } catch (err) {
-            console.error(err);
-        }
-    }
-
-    const handleRemoveDuplicates = async () => {
-        try {
-            const response = await api.post("/clean/remove-duplicates", null,
-                {
-                    params: {
-                        session_id: sessionId
-                    }
-                }
-            );
-            console.log(response.data);
-            console.log("Current session:", sessionId);
-            setReport(response.data);
-        }
-        catch(err){
-            console.log(err)
-        }
-    }
-
-    const handleDownload = () => {
-        if(!sessionId){
-            alert("Please Analyze the dataset first");
+    const analyze = async (file) => {
+        if (!file || busy) return;
+        if (!ACCEPTED.test(file.name)) {
+            setError("Unsupported file type. Choose a CSV, XLS or XLSX file.");
             return;
         }
 
-        const link = document.createElement("a");
-        link.href = `http://127.0.0.1:8000/download/${sessionId}`;
-        link.download = "cleaned_dataset.csv";
-
-        document.body.appendChild(link);
-        link.click();
-        document.body.appendChild(link);
-    }
-
-    console.log(sessionId);
+        setBusy(true);
+        setError("");
+        try {
+            const formData = new FormData();
+            formData.append("file", file);
+            const response = await api.post("/analyze", formData, {
+                params: { has_header: hasHeader },
+            });
+            loadDataset(response.data, file);
+        } catch (err) {
+            setError(getErrorMessage(err));
+        } finally {
+            setBusy(false);
+        }
+    };
 
     return (
-        <div>
+        <section className="panel">
             <h2>Upload Dataset</h2>
-            <input
-                type="file"
-                accept=".csv,.xlsx,.xls"
-                onChange={(e) => setFile(e.target.files[0])}
-            />
-
-            <button onClick={handleAnalyze}>
-                Analyze
-            </button>
-            
-            <button onClick={handleRemoveDuplicates}>
-                Remove Duplicates
-            </button>
-
-            <button onClick={handleDownload}>
-                Download Cleaned Datase
-            </button>
-
-            {report && (
-                 <pre>
-                    <Dashboard report={report} />
-                 </pre>
-            )}
-        </div>
-    )
-    
+            <div
+                className={dragging ? "dropzone dragging" : "dropzone"}
+                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                onDragLeave={() => setDragging(false)}
+                onDrop={(e) => {
+                    e.preventDefault();
+                    setDragging(false);
+                    analyze(e.dataTransfer.files[0]);
+                }}
+            >
+                <p>{busy ? "Analyzing…" : "Drag & drop a file here"}</p>
+                <button className="btn btn-primary" disabled={busy} onClick={() => inputRef.current.click()}>
+                    Browse Files
+                </button>
+                <small>CSV, XLS or XLSX</small>
+                <input
+                    ref={inputRef}
+                    type="file"
+                    accept=".csv,.xlsx,.xls"
+                    hidden
+                    onChange={(e) => {
+                        analyze(e.target.files[0]);
+                        e.target.value = "";
+                    }}
+                />
+            </div>
+            <label className="checkbox">
+                <input type="checkbox" checked={hasHeader} onChange={(e) => setHasHeader(e.target.checked)} />
+                First row contains column names
+            </label>
+            {error && <p className="error" role="alert">{error}</p>}
+        </section>
+    );
 }
 
 export default UploadBox;

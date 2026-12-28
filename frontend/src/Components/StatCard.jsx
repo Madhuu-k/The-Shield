@@ -1,8 +1,8 @@
 function StatCard({ title, value}){
     return (
-        <div>
+        <div className="panel stat-card">
             <h3>{title}</h3>
-            <h5>{value}</h5>
+            <p>{value}</p>
         </div>
     );
 }
