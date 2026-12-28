@@ -9,10 +9,12 @@ from app.services.cleaning_service import (
     fill_missing_values_from_session,
     remove_empty_columns_from_session,
     rename_column_in_session,
-    standardize_text_in_session
+    standardize_text_in_session,
+    undo_cleaning_action,
+    convert_datatype_in_session
 )
 
-from app.schemas.cleaning import FillMissingRequest
+from app.schemas.cleaning import FillMissingRequest, ConvertDatatypeRequest
 from app.services.download_service import download_dataset
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -89,4 +91,18 @@ def standardize_text_endpoint(
         session_id,
         column,
         operations
+    )
+    
+    
+@app.post("/clean/undo")
+def undo_cleaning(session_id: str):
+    return undo_cleaning_action(session_id)
+
+@app.post("/clean/convert-datatype")
+def convert_datatype_endpoint(request: ConvertDatatypeRequest):
+
+    return convert_datatype_in_session(
+        session_id=request.session_id,
+        column=request.column,
+        target_type=request.target_type
     )
