@@ -1,6 +1,6 @@
 import pandas as pd
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from app.services.analysis_service import generate_report, analyze_email, analyze_dataset_correlation
+from app.services.analysis_service import generate_report, analyze_email, analyze_dataset_correlation, analyze_dataset_outliers
 from app.services.file_service import read_dataset
 from app.services.session_manager import create_session, get_dataframe 
 from app.services.cleaning_service import (
@@ -169,3 +169,16 @@ def correlation_analysis(
             status_code=400,
             detail=str(error)
         )
+        
+@app.get("/analyze/outliers/{session_id}")
+def outlier_analysis(session_id: str):
+
+    df = get_dataframe(session_id)
+
+    if df is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset session not found."
+        )
+
+    return analyze_dataset_outliers(df)
