@@ -1,6 +1,6 @@
 import pandas as pd
 from fastapi import FastAPI, UploadFile, File, HTTPException
-from app.services.analysis_service import generate_report, analyze_email
+from app.services.analysis_service import generate_report, analyze_email, analyze_dataset_correlation
 from app.services.file_service import read_dataset
 from app.services.session_manager import create_session, get_dataframe 
 from app.services.cleaning_service import (
@@ -140,6 +140,29 @@ def analyze_invalid_email(session_id: str, column: str):
 
     try:
         return analyze_email(df, column)
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error)
+        )
+        
+@app.get("/analyze/correlation/{session_id}")
+def correlation_analysis(
+    session_id: str,
+    method: str = "pearson"
+):
+
+    df = get_dataframe(session_id)
+
+    if df is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Dataset session not found."
+        )
+
+    try:
+        return analyze_dataset_correlation(df, method)
 
     except ValueError as error:
         raise HTTPException(

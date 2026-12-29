@@ -6,6 +6,7 @@ from app.analyzers.invalid_email import analyze_email_column
 from app.analyzers.duplicates import duplicated_records, duplicated_rows
 from app.analyzers.missing_values import missing_per_column, total_missing
 from app.analyzers.statistics import get_statistics
+from app.analyzers.correlation import analyze_correlation
 
 def sanitize_data(data):
     
@@ -55,4 +56,8 @@ def generate_report(df: pd.DataFrame):
 
 def analyze_email(df: pd.DataFrame, column: str):
     result = analyze_email_column(df, column)
+    return sanitize_data(result)
+
+def analyze_dataset_correlation(df: pd.DataFrame, method: str = "pearson"):
+    result = analyze_correlation(df, method)
     return sanitize_data(result)
