@@ -4,6 +4,7 @@ import Sidebar from "./Components/Sidebar";
 import Dashboard from "./pages/Dashboard";
 import DatasetExplorer from "./pages/DatasetExplorer";
 import Cleaning from "./pages/Cleaning";
+import Analysis from "./pages/Analysis";
 import Reports from "./pages/Reports";
 import { useDataset } from "./context/datasetContext";
 import "./App.css";
@@ -12,6 +13,7 @@ const PAGES = [
     { id: "dashboard", label: "Dashboard", component: Dashboard },
     { id: "dataset", label: "Dataset", component: DatasetExplorer },
     { id: "cleaning", label: "Cleaning", component: Cleaning },
+    { id: "analysis", label: "Analysis", component: Analysis },
     { id: "reports", label: "Reports", component: Reports },
 ];
 
