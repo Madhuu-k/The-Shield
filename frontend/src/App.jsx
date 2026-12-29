@@ -6,6 +6,8 @@ import DatasetExplorer from "./pages/DatasetExplorer";
 import Cleaning from "./pages/Cleaning";
 import Analysis from "./pages/Analysis";
 import Reports from "./pages/Reports";
+import Landing from "./pages/Landing";
+import Login from "./pages/Login";
 import { useDataset } from "./context/datasetContext";
 import "./App.css";
 
@@ -17,20 +19,29 @@ const PAGES = [
     { id: "reports", label: "Reports", component: Reports },
 ];
 
-const pageFromHash = () =>
-    PAGES.find((page) => `#/${page.id}` === window.location.hash) ?? PAGES[0];
+// these render without the app's navbar and sidebar; an empty hash is the home page
+const PUBLIC_PAGES = { "": Landing, "#/": Landing, "#/login": Login };
+
+const pageFromHash = (hash) => PAGES.find((page) => `#/${page.id}` === hash) ?? PAGES[0];
 
 function App(){
-    const [page, setPage] = useState(pageFromHash);
+    const [hash, setHash] = useState(window.location.hash);
 
     useEffect(() => {
-        const onHashChange = () => setPage(pageFromHash());
+        const onHashChange = () => {
+            setHash(window.location.hash);
+            window.scrollTo(0, 0);
+        };
         window.addEventListener("hashchange", onHashChange);
         return () => window.removeEventListener("hashchange", onHashChange);
     }, []);
 
+    const PublicPage = PUBLIC_PAGES[hash];
+    const page = pageFromHash(hash);
     const Page = page.component;
     const { dataset, clearDataset } = useDataset();
+
+    if (PublicPage) return <PublicPage />;
 
     return(
         <div className="app">

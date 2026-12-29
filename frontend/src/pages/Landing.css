@@ -1,0 +1,92 @@
+/* Landing page: uses the colour variables from index.css and .btn from App.css */
+.landing a.btn, .login-placeholder a.btn { display: inline-block; text-align: center; }
+.land-wrap { width: 100%; max-width: 72rem; margin: 0 auto; padding-left: 2rem; padding-right: 2rem; }
+.landing .brand img { flex: none; }
+
+.land-nav { position: sticky; top: 0; z-index: 10; background: var(--swiss-white); border-bottom: 1px solid var(--swiss-rule); }
+.land-nav-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; min-height: 72px; }
+.land-menu { display: flex; align-items: center; gap: 2rem; }
+.land-link { padding: 0.5rem 0; background: none; border: 0; border-bottom: 2px solid transparent; color: var(--swiss-black); font: 400 0.875rem var(--font); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: border-color 200ms ease; }
+.land-link:hover { border-bottom-color: var(--swiss-tan); }
+.menu-toggle { display: none; padding: 0.5rem 0.75rem; background: none; border: 1px solid var(--swiss-black); font: 400 0.75rem var(--font); letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; }
+
+.eyebrow { margin: 0 0 1rem; color: var(--swiss-text); font-size: 0.875rem; letter-spacing: 0.1em; text-transform: uppercase; }
+
+.hero { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 2rem; align-items: center; padding-top: 6rem; padding-bottom: 6rem; }
+.hero-copy { grid-column: span 6; animation: rise 600ms ease both; }
+.hero-visual { grid-column: span 6; animation: rise 600ms 150ms ease both; }
+.landing .hero h1 { font-size: clamp(2.5rem, 5.5vw, 4.5rem); line-height: 1.05; }
+.lead { max-width: 32rem; margin: 2rem 0 0; color: var(--swiss-text); font-size: 1.25rem; }
+.hero .actions { margin-top: 2.5rem; }
+
+.preview-mock { margin: 0; padding: 1.5rem; background: var(--swiss-paper); }
+.mock-bar { display: flex; align-items: center; gap: 0.5rem; padding-bottom: 0.75rem; border-bottom: 2px solid var(--swiss-black); font-size: 0.875rem; font-weight: 700; }
+.mock-file { margin-left: auto; color: var(--swiss-text); font-weight: 400; }
+.mock-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+.mock-stats div { padding: 0.75rem; background: var(--swiss-white); }
+.mock-stats small { display: block; color: var(--swiss-text); font-size: 0.7rem; }
+.mock-stats strong { font-size: 1.4rem; font-weight: 300; }
+.mock-chart { margin-top: 0.75rem; padding: 1rem; background: var(--swiss-white); }
+.mock-chart small { display: block; margin-bottom: 0.5rem; color: var(--swiss-text); }
+.mock-row { display: grid; grid-template-columns: 4rem 1fr; align-items: center; gap: 0.75rem; padding: 0.3rem 0; font-size: 0.8rem; }
+.mock-track { height: 8px; background: var(--swiss-rule); }
+.mock-track span { display: block; height: 100%; background: var(--swiss-black); transform-origin: left; animation: grow 900ms 400ms ease both; }
+.preview-mock figcaption { margin-top: 0.75rem; color: var(--swiss-text); font-size: 0.75rem; }
+
+.land-section { padding: 6rem 0; border-top: 1px solid var(--swiss-rule); scroll-margin-top: 72px; }
+.land-section h2 { max-width: 40rem; font-size: clamp(2rem, 4vw, 3rem); }
+.band { background: var(--swiss-paper); }
+.land-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem; margin: 4rem 0 0; padding: 0; list-style: none; }
+.land-card { padding-top: 1.5rem; border-top: 2px solid var(--swiss-black); }
+.land-card:hover { border-top-color: var(--swiss-tan); }
+.land-card h3 { margin: 0 0 0.75rem; font-size: 1.25rem; font-weight: 400; }
+.land-card p { margin: 0; color: var(--swiss-text); }
+.step-number { display: block; margin-bottom: 1rem; font-size: 3rem; font-weight: 300; line-height: 1; }
+
+.why { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4rem; }
+.why dl { margin: 0; }
+.reason { padding: 1.5rem 0; border-top: 1px solid var(--swiss-rule); }
+.reason dt { font-size: 1.25rem; }
+.reason dd { margin: 0.5rem 0 0; color: var(--swiss-text); }
+
+.cta { background: var(--swiss-black); color: var(--swiss-white); }
+.cta .land-wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2rem; }
+.cta .btn { color: var(--swiss-white); border-color: var(--swiss-white); }
+.cta .btn:hover { background: var(--swiss-white); color: var(--swiss-black); }
+.cta .btn:focus-visible { outline-color: var(--swiss-white); }
+
+.land-footer { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 2rem; padding-top: 4rem; padding-bottom: 4rem; }
+.land-footer p { max-width: 28rem; color: var(--swiss-text); }
+
+.login-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; min-height: 100vh; padding: 2rem; text-align: center; }
+.login-placeholder p { margin: 0; color: var(--swiss-text); }
+
+.reveal { opacity: 0; transform: translateY(16px); transition: opacity 500ms ease, transform 500ms ease, border-color 200ms ease; }
+.reveal.visible { opacity: 1; transform: none; }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes grow { from { transform: scaleX(0); } }
+
+/* Tablet */
+@media (max-width: 960px) {
+    .hero { grid-template-columns: minmax(0, 1fr); gap: 3rem; padding-top: 4rem; padding-bottom: 4rem; }
+    .hero-copy, .hero-visual { grid-column: auto; }
+    .land-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .why { grid-template-columns: 1fr; gap: 2rem; }
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+    .land-wrap { padding-left: 1rem; padding-right: 1rem; }
+    .menu-toggle { display: block; }
+    .land-menu { position: absolute; top: 100%; left: 0; right: 0; display: none; flex-direction: column; align-items: stretch; gap: 0.5rem; padding: 0.5rem 1rem 1rem; background: var(--swiss-white); border-bottom: 1px solid var(--swiss-rule); }
+    .land-menu.open { display: flex; }
+    .land-link { text-align: left; }
+    .land-section { padding: 4rem 0; }
+    .land-grid { grid-template-columns: 1fr; margin-top: 2.5rem; }
+    .mock-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .reveal { opacity: 1; transform: none; }
+    .hero-copy, .hero-visual, .mock-track span { animation: none; }
+}
