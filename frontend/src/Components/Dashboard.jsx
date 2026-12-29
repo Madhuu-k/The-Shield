@@ -7,22 +7,12 @@ import StatCard from "./StatCard";
 import StatisticsTable from "./StatisticsTable";
 import TypeChart from "./TypeChart";
 
-function Dashboard(){
-    const { dataset, clearDataset } = useDataset();
+function Dashboard() {
+    const { dataset } = useDataset();
     const { report } = dataset;
 
-    const handleNewDataset = () => {
-        if (dataset.history.length && !window.confirm("Load another dataset? Cleaning changes you have not downloaded will be lost.")) {
-            return;
-        }
-        clearDataset();
-    };
-
-    return(
+    return (
         <>
-            <div className="toolbar">
-                <button className="btn" onClick={handleNewDataset}>Load another dataset</button>
-            </div>
             <div className="stat-grid">
                 <StatCard title="Total Rows" value={formatNumber(report.rows)} />
                 <StatCard title="Columns" value={formatNumber(report.columns)} />

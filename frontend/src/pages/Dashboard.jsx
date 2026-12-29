@@ -4,11 +4,22 @@ import DatasetOverview from "../Components/Dashboard";
 import { useDataset } from "../context/datasetContext";
 
 function Dashboard() {
-    const { dataset } = useDataset();
+    const { dataset, clearDataset } = useDataset();
+
+    const handleNewDataset = () => {
+        if (dataset?.history.length && !window.confirm("Load another dataset? Cleaning changes you have not downloaded will be lost.")) {
+            return;
+        }
+        clearDataset();
+    };
 
     return (
         <>
-            <PageHeader title="Dashboard" subtitle="Overview of your uploaded dataset" />
+            <PageHeader title="Dashboard" subtitle="Overview of your uploaded dataset">
+                {dataset && (
+                    <button className="btn" onClick={handleNewDataset}>Load another dataset</button>
+                )}
+            </PageHeader>
             {dataset ? <DatasetOverview /> : <UploadBox />}
         </>
     );

@@ -105,6 +105,9 @@ td.changed { background: var(--swiss-paper); font-weight: 700; }
 .history li span { margin-right: 1rem; overflow-wrap: anywhere; }
 .history time { color: var(--swiss-text); font-size: 0.875rem; }
 
+.sidebar { position: sticky; top: 72px; align-self: start; height: calc(100vh - 72px); overflow-y: auto; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+
 /* Small screens */
 @media (max-width: 720px) {
     h1 { font-size: 2rem; }
@@ -116,6 +119,7 @@ td.changed { background: var(--swiss-paper); font-weight: 700; }
     .nav-link.active { border-bottom-color: var(--swiss-black); }
     .nav-index { display: none; }
     .content { align-self: start; gap: 2rem; padding: 2rem 1rem; }
+    .sidebar { top: 64px; z-index: 5; height: auto; align-self: stretch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
