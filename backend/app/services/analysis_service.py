@@ -2,6 +2,7 @@ import pandas as pd
 import numpy as np
 
 from app.analyzers.datatype import get_data_types, get_colons, get_rows
+from app.analyzers.invalid_email import analyze_email_column    
 from app.analyzers.duplicates import duplicated_records, duplicated_rows
 from app.analyzers.missing_values import missing_per_column, total_missing
 from app.analyzers.statistics import get_statistics
@@ -51,3 +52,7 @@ def generate_report(df: pd.DataFrame):
     }
 
     return sanitize_data(report)
+
+def analyze_email(df: pd.DataFrame, column: str):
+    result = analyze_email_column(df, column)
+    return sanitize_data(result)
